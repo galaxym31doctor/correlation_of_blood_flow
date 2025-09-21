@@ -1,0 +1,146 @@
+import scipy as sp
+from scipy.signal import butter, filtfilt
+import matplotlib.pyplot as plt
+import numpy as np
+import sys
+import pandas as pd
+
+
+def butter_highpass (cutoff, fs, order = 4):
+    nyq = 0.5 * fs
+    normal_cutoff  = cutoff / nyq
+    b, a = butter(order, normal_cutoff, btype = "high", analog = False)
+    return b, a
+
+print("Разместите файл с кодом в папку с уже пронумерованными и подготовленными файлами с данными из точек интереса, снятых с термограмм в формате L2, R2, L3, R3 и т.д. и запустите программу из этой папки Разместили? <Д/н>")
+key = input()
+if key == 'н':
+    sys.exit()
+
+# Вводим и обрабатываем данные из файла
+# First to the right hand
+
+for index in range(2, 6):
+    name_file = "R" + str(index) + ".txt"
+
+    data = []
+    with open(name_file, 'r') as file:
+         for line in file:
+            inner_list = [item.strip() for item in line.split('\t')]
+            data.append(inner_list)
+        
+    data_right_hand = []
+    time_start = float(data[0][1].replace(',', '.'))
+    for i in range (0, len(data)):
+        temp = []
+        temp.append(float(data[i][0].replace(',', '.')))
+        temp.append(float(data[i][1].replace(',', '.')))
+        data_right_hand.append(temp)
+
+        data_right_hand[i][0] = data_right_hand[i][0] - 273.15
+        data_right_hand[i][1] = data_right_hand[i][1] - time_start
+
+
+    # Second to the left hand
+    name_file = name_file = "L" + str(index) + ".txt"
+    data = []
+    with open(name_file, 'r') as file:
+        for line in file:
+            inner_list = [item.strip() for item in line.split('\t')]
+            data.append(inner_list)
+        
+    data_left_hand = []
+    time_start = float(data[0][1].replace(',', '.'))
+    for i in range (0, len(data)):
+        temp = []
+        temp.append(float(data[i][0].replace(',', '.')))
+        temp.append(float(data[i][1].replace(',', '.')))
+        data_left_hand.append(temp)
+
+        data_left_hand[i][0] = data_left_hand[i][0] - 273.15
+        data_left_hand[i][1] = data_left_hand[i][1] - time_start
+# After that, we need to make graphs and to save them
+
+    data_right_hand_x = []
+    data_right_hand_y = []
+    
+    for i in range (0, len(data_right_hand)):
+        data_right_hand_x.append(data_right_hand[i][1])
+        data_right_hand_y.append(data_right_hand[i][0])
+    
+
+    data_left_hand_x = []
+    data_left_hand_y = []
+
+    for i in range (0, len(data_right_hand)):
+        data_left_hand_x.append(data_left_hand[i][1])
+        data_left_hand_y.append(data_left_hand[i][0])
+    
+
+    df = pd.DataFrame(data_right_hand_y, columns = ['rightFinger'])
+    df['leftFinger'] = data_left_hand_y
+
+
+
+
+
+
+
+    #Теперь усредним график
+    windows_size = 5
+    window = np.ones(windows_size)/windows_size
+
+    fs = 1000 #Частота дискретизации
+    cutoff = 54.7 # частота среза (Гц)
+    b, a = butter_highpass(cutoff, fs, order = 4)
+    df['completeRightFingerData'] = filtfilt(b, a, df['rightFinger']) + 34.5
+
+
+    plt.subplot(2, 1, 1)
+    plt.plot(df['rightFinger'], label = "исходные данные", color = 'blue')
+    plt.plot(df['completeRightFingerData'], label = 'Вычет первого из второго', color = 'green')
+
+    #Выполним преобразование Фурье
+    df['completeRightFingerData'] = df['completeRightFingerData'] - 34.5
+    df['completeRightFingerData'] = np.nan_to_num(df['completeRightFingerData'])
+    result_fft = np.fft.fft(df['completeRightFingerData'], axis = -1)
+    frequences = np.fft.fftfreq(len(df['completeRightFingerData']), 1/fs)
+    positive_frequences = frequences[:len(frequences)//2]
+    magnitude = np.abs(result_fft)[:len(result_fft)//2]
+
+    plt.subplot(2, 1, 2)
+    plt.plot(positive_frequences, magnitude, label = 'Спектр частот полученного сигнала (Преобразование Фурье)')
+    
+
+
+
+
+    #Теперь усредним график
+    windows_size = 5
+    window = np.ones(windows_size)/windows_size
+
+    b, a = butter_highpass(cutoff, fs, order = 4)
+    df['completeLeftFingerData'] = filtfilt(b, a, df['leftFinger']) + 34.5
+
+
+    plt.subplot(2, 1, 1)
+    plt.plot(df['leftFinger'], label = "исходные данные", color = 'orange')
+    plt.plot(df['completeLeftFingerData'], label = 'Вычет первого из второго', color = 'red')
+
+#Выполним преобразование Фурье
+    df['completeLeftFingerData'] = df['completeLeftFingerData'] - 34.5
+    df['completeLeftFingerData'] = np.nan_to_num(df['completeLeftFingerData'])
+    result_fft = np.fft.fft(df['completeLeftFingerData'], axis = -1)
+    frequences = np.fft.fftfreq(len(df['completeLeftFingerData']), 1/fs)
+    positive_frequences = frequences[:len(frequences)//2]
+    magnitude = np.abs(result_fft)[:len(result_fft)//2]
+
+    plt.subplot(2, 1, 2)
+    plt.plot(positive_frequences, magnitude, label = 'Спектр частот полученного сигнала (Преобразование Фурье)')
+    plt.show()
+
+    correlation = df['completeLeftFingerData'].corr(df['completeRightFingerData'])
+    print('Кореляция между этими контрлатеральными точками составила: ', correlation)
+
+
+

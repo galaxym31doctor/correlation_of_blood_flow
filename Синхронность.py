@@ -1,11 +1,23 @@
 import scipy as sp
-import matplotlib as plt
+from scipy.signal import butter, filtfilt
+import matplotlib.pyplot as plt
 import numpy as np
+import pandas as pd
+
+
+def butter_highpass (cutoff, fs, order = 4):
+    nyq = 0.5 * fs
+    normal_cutoff  = cutoff / nyq
+    b, a = butter(order, normal_cutoff, btype = "high", analog = False)
+    return b, a
+
+print("Please, place file with programm code to the folder with data files")
 
 # Вводим и обрабатываем данные из файла
-
-print("Укажите адрес файла для правой руки: ")
-name_file = input()
+# First to the right hand
+print("Укажите индекс файлов: ")
+index = input()
+name_file = "R" + index + ".txt"
 
 data = []
 with open(name_file, 'r') as file:
@@ -25,9 +37,8 @@ for i in range (0, len(data)):
     data_right_hand[i][1] = data_right_hand[i][1] - time_start
 
 
-
-print("Укажите адрес файла для левой руки: ")
-name_file = input()
+# Second to the left hand
+name_file = name_file = "L" + index + ".txt"
 data = []
 with open(name_file, 'r') as file:
     for line in file:
@@ -44,5 +55,94 @@ for i in range (0, len(data)):
 
     data_left_hand[i][0] = data_left_hand[i][0] - 273.15
     data_left_hand[i][1] = data_left_hand[i][1] - time_start
+# After that, we need to make graphs and to save them
+
+data_right_hand_x = []
+data_right_hand_y = []
+
+for i in range (0, len(data_right_hand)):
+    data_right_hand_x.append(data_right_hand[i][1])
+    data_right_hand_y.append(data_right_hand[i][0])
+    
+
+data_left_hand_x = []
+data_left_hand_y = []
+
+for i in range (0, len(data_right_hand)):
+    data_left_hand_x.append(data_left_hand[i][1])
+    data_left_hand_y.append(data_left_hand[i][0])
+    
+
+df = pd.DataFrame(data_right_hand_y, columns = ['rightFinger'])
+df['leftFinger'] = data_left_hand_y
+
+
+
+
+
+""" Все, что делается дальше - делается для правой руки """
+
+
+
+
+#Теперь усредним график
+windows_size = 5
+window = np.ones(windows_size)/windows_size
+
+fs = 1000 #Частота дискретизации
+cutoff = 54.7 # частота среза (Гц)
+b, a = butter_highpass(cutoff, fs, order = 4)
+df['completeRightFingerData'] = filtfilt(b, a, df['rightFinger']) + 34.5
+
+
+plt.subplot(2, 1, 1)
+plt.plot(df['rightFinger'], label = "исходные данные", color = 'blue')
+plt.plot(df['completeRightFingerData'], label = 'Вычет первого из второго', color = 'green')
+
+#Выполним преобразование Фурье
+df['completeRightFingerData'] = df['completeRightFingerData'] - 34.5
+df['completeRightFingerData'] = np.nan_to_num(df['completeRightFingerData'])
+result_fft = np.fft.fft(df['completeRightFingerData'], axis = -1)
+frequences = np.fft.fftfreq(len(df['completeRightFingerData']), 1/fs)
+positive_frequences = frequences[:len(frequences)//2]
+magnitude = np.abs(result_fft)[:len(result_fft)//2]
+
+plt.subplot(2, 1, 2)
+plt.plot(positive_frequences, magnitude, label = 'Спектр частот полученного сигнала (Преобразование Фурье)')
+
+
+
+""" Все, что делается дальше - делается для левой руки """
+
+
+
+
+#Теперь усредним график
+windows_size = 5
+window = np.ones(windows_size)/windows_size
+
+b, a = butter_highpass(cutoff, fs, order = 4)
+df['completeLeftFingerData'] = filtfilt(b, a, df['leftFinger']) + 34.5
+
+
+plt.subplot(2, 1, 1)
+plt.plot(df['leftFinger'], label = "исходные данные", color = 'orange')
+plt.plot(df['completeLeftFingerData'], label = 'Вычет первого из второго', color = 'red')
+
+#Выполним преобразование Фурье
+df['completeLeftFingerData'] = df['completeLeftFingerData'] - 34.5
+df['completeLeftFingerData'] = np.nan_to_num(df['completeLeftFingerData'])
+result_fft = np.fft.fft(df['completeLeftFingerData'], axis = -1)
+frequences = np.fft.fftfreq(len(df['completeLeftFingerData']), 1/fs)
+positive_frequences = frequences[:len(frequences)//2]
+magnitude = np.abs(result_fft)[:len(result_fft)//2]
+
+plt.subplot(2, 1, 2)
+plt.plot(positive_frequences, magnitude, label = 'Спектр частот полученного сигнала (Преобразование Фурье)')
+plt.show()
+
+correlation = df['completeLeftFingerData'].corr(df['completeRightFingerData'])
+print('Кореляция между этими контрлатеральными точками составила: ', correlation)
+
 
 
