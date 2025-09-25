@@ -88,10 +88,6 @@ for index in range(2, 6):
 
 
 
-
-
-
-
     #Теперь усредним график
     windows_size = 5
     window = np.ones(windows_size)/windows_size
@@ -101,10 +97,9 @@ for index in range(2, 6):
     b, a = butter_highpass(cutoff, fs, order = 4)
     df['completeRightFingerData'] = filtfilt(b, a, df['rightFinger'])
 
-
-    plt.subplot(2, 1, 1)
-    plt.plot(df['rightFinger'], label = "исходные данные", color = 'blue')
-    plt.plot(df['completeRightFingerData'], label = 'Вычет первого из второго', color = 'green')
+    #plt.subplot(2, 1, 1)
+    #plt.plot(df['rightFinger'], label = "исходные данные", color = 'blue')
+    #plt.plot(df['completeRightFingerData'], label = 'Вычет первого из второго', color = 'green')
 
     #Выполним преобразование Фурье
     df['completeRightFingerData'] = df['completeRightFingerData']
@@ -114,9 +109,8 @@ for index in range(2, 6):
     positive_frequences = frequences[:len(frequences)//2]
     magnitude = np.abs(result_fft)[:len(result_fft)//2]
 
-    plt.subplot(2, 1, 2)
-    plt.plot(positive_frequences, magnitude, label = 'Спектр частот полученного сигнала (Преобразование Фурье)')
-    
+    #plt.subplot(2, 1, 2)
+    #plt.plot(positive_frequences, magnitude, label = 'Спектр частот полученного сигнала (Преобразование Фурье)')   
 
 
 
@@ -138,13 +132,10 @@ for index in range(2, 6):
     positive_frequences = frequences[:len(frequences)//2]
     magnitude = np.abs(result_fft)[:len(result_fft)//2]
 
-    plt.subplot(2, 1, 2)
-    plt.plot(positive_frequences, magnitude, label = 'Спектр частот полученного сигнала (Преобразование Фурье)')
-    plt.show()
-
-    correlation = df['completeLeftFingerData'].corr(df['completeRightFingerData'])
-    print('Кореляция между этими контрлатеральными точками составила: ', correlation)
-    
+    #plt.subplot(2, 1, 2)
+    #plt.plot(positive_frequences, magnitude, label = 'Спектр частот полученного сигнала (Преобразование Фурье)')
+    #plt.show()
+   
 # Делаем вырезы из полученного сигнала
     cutoff = 0.07
     b, a = butter_highpass(cutoff, fs, order = 4)
@@ -205,6 +196,14 @@ for index in range(2, 6):
     plt.subplot (3, 1, 3)
     plt.plot(df['Rendot'])
     plt.plot(df['Lendot'])
+
+    corrMio = df['Rmiog'].corr(df['Lmiog'])
+    corrEndo = df['Rendot'].corr(df['Lendot'])    
+    corrNeuro = df['Rneuro'].corr(df['Lneuro'])
+    print('Кореляция между этими контрлатеральными подушками пальцев для следующих видов кровотока составила: ')
+    print(' 1) для миогенного кровотока: ', corrMio)
+    print(' 2) для эндотелиального кровотока: ', corrEndo)
+    print(' 3) для нейрогенного кровотока: ', corrNeuro)
 
     plt.show()
     
