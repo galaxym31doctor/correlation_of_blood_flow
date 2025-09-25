@@ -99,7 +99,7 @@ for index in range(2, 6):
     fs = 1 #Частота дискретизации
     cutoff = 0.15 # частота среза (Гц)
     b, a = butter_highpass(cutoff, fs, order = 4)
-    df['completeRightFingerData'] = filtfilt(b, a, df['rightFinger']) + 34.5
+    df['completeRightFingerData'] = filtfilt(b, a, df['rightFinger'])
 
 
     plt.subplot(2, 1, 1)
@@ -107,7 +107,7 @@ for index in range(2, 6):
     plt.plot(df['completeRightFingerData'], label = 'Вычет первого из второго', color = 'green')
 
     #Выполним преобразование Фурье
-    df['completeRightFingerData'] = df['completeRightFingerData'] - 34.5
+    df['completeRightFingerData'] = df['completeRightFingerData']
     df['completeRightFingerData'] = np.nan_to_num(df['completeRightFingerData'])
     result_fft = np.fft.fft(df['completeRightFingerData'], axis = -1)
     frequences = np.fft.fftfreq(len(df['completeRightFingerData']), 1/fs)
@@ -123,7 +123,7 @@ for index in range(2, 6):
 
     #Теперь усредним график
     b, a = butter_highpass(cutoff, fs, order = 4)
-    df['completeLeftFingerData'] = filtfilt(b, a, df['leftFinger']) + 34.5
+    df['completeLeftFingerData'] = filtfilt(b, a, df['leftFinger'])
 
 
     plt.subplot(2, 1, 1)
@@ -131,7 +131,7 @@ for index in range(2, 6):
     plt.plot(df['completeLeftFingerData'], label = 'Вычет первого из второго', color = 'red')
 
 #Выполним преобразование Фурье
-    df['completeLeftFingerData'] = df['completeLeftFingerData'] - 34.5
+    df['completeLeftFingerData'] = df['completeLeftFingerData']
     df['completeLeftFingerData'] = np.nan_to_num(df['completeLeftFingerData'])
     result_fft = np.fft.fft(df['completeLeftFingerData'], axis = -1)
     frequences = np.fft.fftfreq(len(df['completeLeftFingerData']), 1/fs)
@@ -148,32 +148,32 @@ for index in range(2, 6):
 # Делаем вырезы из полученного сигнала
     cutoff = 0.07
     b, a = butter_highpass(cutoff, fs, order = 4)
-    df['Rmiog'] = filtfilt(b, a, df['rightFinger']) + 34.5
+    df['Rmiog'] = filtfilt(b, a, df['rightFinger'])
     
     cutoff = 0.15
     b, a = butter_lowpass(cutoff, fs, order = 4)
-    df['Rmiog'] = filtfilt(b, a, df['Rmiog']) + 34.5
+    df['Rmiog'] = filtfilt(b, a, df['Rmiog'])
 
     cutoff = 0.0095
     b, a = butter_highpass(cutoff, fs, order = 4)
-    df['Rendot'] = filtfilt(b, a, df['rightFinger']) + 34.5
+    df['Rendot'] = filtfilt(b, a, df['rightFinger'])
     
     cutoff = 0.02
     b, a = butter_lowpass(cutoff, fs, order = 4)
-    df['Rendot'] = filtfilt(b, a, df['Rendot']) + 34.5
+    df['Rendot'] = filtfilt(b, a, df['Rendot'])
 
     coutoff = 0.046
     b, a = butter_highpass(cutoff, fs, order = 4)
-    df['Rneuro'] = filtfilt(b, a, df['rightFinger']) + 34.5
+    df['Rneuro'] = filtfilt(b, a, df['rightFinger'])
     
     cutoff = 0.02
     b, a = butter_lowpass(cutoff, fs, order = 4)
-    df['Rneuro'] = filtfilt(b, a, df['Rneuro']) + 34.5
+    df['Rneuro'] = filtfilt(b, a, df['Rneuro'])
 
 
     cutoff = 0.07
     b, a = butter_highpass(cutoff, fs, order = 4)
-    df['Lmiog'] = filtfilt(b, a, df['leftFinger']) + 34.5
+    df['Lmiog'] = filtfilt(b, a, df['leftFinger'])
     
     cutoff = 0.15
     b, a = butter_lowpass(cutoff, fs, order = 4)
@@ -195,12 +195,16 @@ for index in range(2, 6):
     b, a = butter_lowpass(cutoff, fs, order = 4)
     df['Lneuro'] = filtfilt(b, a, df['Lneuro'])
 
-    plt.subplot (1, 1, 1)
+    plt.subplot (3, 1, 1)
+    plt.plot(df['Lmiog'])    
     plt.plot(df['Rmiog'])
-    plt.subplot (1, 1, 1)
+    
+    plt.subplot (3, 1, 2)
     plt.plot(df['Rneuro'])
-    plt.subplot (1, 1, 1)
+    plt.plot(df['Lneuro'])
+    plt.subplot (3, 1, 3)
     plt.plot(df['Rendot'])
+    plt.plot(df['Lendot'])
 
     plt.show()
     
