@@ -4,6 +4,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import sys
 import pandas as pd
+import os
 
 
 def butter_highpass (cutoff, fs, order = 4):
@@ -113,8 +114,6 @@ for index in range(2, 6):
     #plt.plot(positive_frequences, magnitude, label = 'Спектр частот полученного сигнала (Преобразование Фурье)')   
 
 
-
-
     #Теперь усредним график
     b, a = butter_highpass(cutoff, fs, order = 4)
     df['completeLeftFingerData'] = filtfilt(b, a, df['leftFinger'])
@@ -204,11 +203,10 @@ for index in range(2, 6):
     print(' 1) для миогенного кровотока: ', corrMio)
     print(' 2) для эндотелиального кровотока: ', corrEndo)
     print(' 3) для нейрогенного кровотока: ', corrNeuro)
-
+    if not os.path.exists('/Отчёт в графиках'):
+        os.makedirs('/Отчёт в графиках')
+    plt.savefig(f'/Отчёт в графиках/{index}.png')
     plt.show()
-    
-    
-
     
 
 
