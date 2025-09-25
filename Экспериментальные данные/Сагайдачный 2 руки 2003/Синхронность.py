@@ -18,6 +18,7 @@ def butter_lowpass (cutoff, fs, order = 4):
     normal_cutoff  = cutoff / nyq
     b, a = butter(order, normal_cutoff, btype = "high", analog = False)
     return b, a
+data_output = [ '_______________________________\n', f'|№| Вид кровотока | Кореляция |\n', '_______________________________\n']
 
 print("Разместите файл с кодом в папку с уже пронумерованными и подготовленными файлами с данными из точек интереса, снятых с термограмм в формате L2, R2, L3, R3 и т.д. и запустите программу из этой папки Разместили? <Д/н>")
 key = input()
@@ -66,6 +67,10 @@ for index in range(2, 6):
 
         data_left_hand[i][0] = data_left_hand[i][0] - 273.15
         data_left_hand[i][1] = data_left_hand[i][1] - time_start
+
+
+
+    
 # After that, we need to make graphs and to save them
 
     data_right_hand_x = []
@@ -203,10 +208,22 @@ for index in range(2, 6):
     print(' 1) для миогенного кровотока: ', corrMio)
     print(' 2) для эндотелиального кровотока: ', corrEndo)
     print(' 3) для нейрогенного кровотока: ', corrNeuro)
-    if not os.path.exists('/Отчёт в графиках'):
-        os.makedirs('/Отчёт в графиках')
-    plt.savefig(f'/Отчёт в графиках/{index}.png')
-    plt.show()
+    #if not os.path.exists('/Отчёт в графиках'):
+        #os.makedirs('/Отчёт в графиках')
+    plt.savefig(f'{index}.png')
+    #plt.show()
+    data_output.append(f'|{index}|   эндогенный   | {corrEndo} |\n')
+    data_output.append('_______________________________\n')
+    data_output.append(f'|{index}|   нейрогенный   | {corrNeuro} |\n')
+    data_output.append('_______________________________\n')
+    data_output.append(f'|{index}|   миогенный   | {corrMio} |\n')
+    data_output.append('_______________________________\n')
+                       
+with open ("Отчёт.txt", 'w') as file:
+    for i in range(0, len(data_output)):        
+        file.writelines(data_output[i])
+    file.close()
+    
     
 
 
