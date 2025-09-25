@@ -204,7 +204,7 @@ for index in range(2, 6):
     corrMio = "{:.2}".format(df['Rmiog'].corr(df['Lmiog']))
     corrEndo = "{:.2}".format(df['Rendot'].corr(df['Lendot']))    
     corrNeuro = "{:.2}".format(df['Rneuro'].corr(df['Lneuro']))
-    print('Кореляция между этими контрлатеральными подушками пальцев для следующих видов кровотока составила: ')
+    print(f'Кореляция между этими контрлатеральными подушками {index}-х пальцев для следующих видов кровотока составила: ')
     print(' 1) для миогенного кровотока: ', corrMio)
     print(' 2) для эндотелиального кровотока: ', corrEndo)
     print(' 3) для нейрогенного кровотока: ', corrNeuro)
@@ -212,7 +212,7 @@ for index in range(2, 6):
         #os.makedirs('/Отчёт в графиках')
     plt.savefig(f'{index}.png')
     #plt.show()
-    data_output.append(f'|{index}|   {corrNeuro}   | {corrMio} | {corrEndo:.2} |\n')
+    data_output.append(f'|{index}|    {corrNeuro}     |    {corrMio}   |   {corrEndo}   |\n')
     data_output.append('_________________________________________\n')
                        
 with open ("Отчёт.txt", 'w') as file:
