@@ -9,6 +9,12 @@ import pandas as pd
 def butter_highpass (cutoff, fs, order = 4):
     nyq = 0.5 * fs
     normal_cutoff  = cutoff / nyq
+    b, a = butter(order, normal_cutoff, btype = "low", analog = False)
+    return b, a
+
+def butter_lowpass (cutoff, fs, order = 4):
+    nyq = 0.5 * fs
+    normal_cutoff  = cutoff / nyq
     b, a = butter(order, normal_cutoff, btype = "high", analog = False)
     return b, a
 
@@ -90,8 +96,8 @@ for index in range(2, 6):
     windows_size = 5
     window = np.ones(windows_size)/windows_size
 
-    fs = 1000 #Частота дискретизации
-    cutoff = 54.7 # частота среза (Гц)
+    fs = 1 #Частота дискретизации
+    cutoff = 0.15 # частота среза (Гц)
     b, a = butter_highpass(cutoff, fs, order = 4)
     df['completeRightFingerData'] = filtfilt(b, a, df['rightFinger']) + 34.5
 
@@ -116,9 +122,6 @@ for index in range(2, 6):
 
 
     #Теперь усредним график
-    windows_size = 5
-    window = np.ones(windows_size)/windows_size
-
     b, a = butter_highpass(cutoff, fs, order = 4)
     df['completeLeftFingerData'] = filtfilt(b, a, df['leftFinger']) + 34.5
 
@@ -141,6 +144,69 @@ for index in range(2, 6):
 
     correlation = df['completeLeftFingerData'].corr(df['completeRightFingerData'])
     print('Кореляция между этими контрлатеральными точками составила: ', correlation)
+    
+# Делаем вырезы из полученного сигнала
+    cutoff = 0.07
+    b, a = butter_highpass(cutoff, fs, order = 4)
+    df['Rmiog'] = filtfilt(b, a, df['rightFinger']) + 34.5
+    
+    cutoff = 0.15
+    b, a = butter_lowpass(cutoff, fs, order = 4)
+    df['Rmiog'] = filtfilt(b, a, df['Rmiog']) + 34.5
+
+    cutoff = 0.0095
+    b, a = butter_highpass(cutoff, fs, order = 4)
+    df['Rendot'] = filtfilt(b, a, df['rightFinger']) + 34.5
+    
+    cutoff = 0.02
+    b, a = butter_lowpass(cutoff, fs, order = 4)
+    df['Rendot'] = filtfilt(b, a, df['Rendot']) + 34.5
+
+    coutoff = 0.046
+    b, a = butter_highpass(cutoff, fs, order = 4)
+    df['Rneuro'] = filtfilt(b, a, df['rightFinger']) + 34.5
+    
+    cutoff = 0.02
+    b, a = butter_lowpass(cutoff, fs, order = 4)
+    df['Rneuro'] = filtfilt(b, a, df['Rneuro']) + 34.5
+
+
+    cutoff = 0.07
+    b, a = butter_highpass(cutoff, fs, order = 4)
+    df['Lmiog'] = filtfilt(b, a, df['leftFinger']) + 34.5
+    
+    cutoff = 0.15
+    b, a = butter_lowpass(cutoff, fs, order = 4)
+    df['Lmiog'] = filtfilt(b, a, df['Lmiog'])
+
+    cutoff = 0.0095
+    b, a = butter_highpass(cutoff, fs, order = 4)
+    df['Lendot'] = filtfilt(b, a, df['leftFinger'])
+    
+    cutoff = 0.02
+    b, a = butter_lowpass(cutoff, fs, order = 4)
+    df['Lendot'] = filtfilt(b, a, df['Lendot'])
+
+    coutoff = 0.046
+    b, a = butter_highpass(cutoff, fs, order = 4)
+    df['Lneuro'] = filtfilt(b, a, df['leftFinger'])
+    
+    cutoff = 0.02
+    b, a = butter_lowpass(cutoff, fs, order = 4)
+    df['Lneuro'] = filtfilt(b, a, df['Lneuro'])
+
+    plt.subplot (1, 1, 1)
+    plt.plot(df['Rmiog'])
+    plt.subplot (1, 1, 1)
+    plt.plot(df['Rneuro'])
+    plt.subplot (1, 1, 1)
+    plt.plot(df['Rendot'])
+
+    plt.show()
+    
+    
+
+    
 
 
 
