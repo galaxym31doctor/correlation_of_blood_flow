@@ -1,5 +1,5 @@
-import scipy as sp
 from scipy.signal import butter, filtfilt
+from PIL import Image, ImageDraw, ImageFont
 import matplotlib.pyplot as plt
 import numpy as np
 import sys
@@ -24,6 +24,12 @@ print("Разместите файл с кодом в папку с уже пр�
 key = input()
 if key == 'н':
     sys.exit()
+
+image = Image.open('Шаблоны/palm.jpg')
+draw = ImageDraw.Draw(image)
+font_path = 'Шаблоны/timesnewromanps_italicmt.ttf'
+font_size = 55
+font = ImageFont.truetype(font_path, font_size)
 
 # Вводим и обрабатываем данные из файла
 # First to the right hand
@@ -204,23 +210,62 @@ for index in range(2, 6):
     corrMio = "{:.2}".format(df['Rmiog'].corr(df['Lmiog']))
     corrEndo = "{:.2}".format(df['Rendot'].corr(df['Lendot']))    
     corrNeuro = "{:.2}".format(df['Rneuro'].corr(df['Lneuro']))
-    print(f'Кореляция между этими контрлатеральными подушками {index}-х пальцев для следующих видов кровотока составила: ')
-    print(' 1) для миогенного кровотока: ', corrMio)
-    print(' 2) для эндотелиального кровотока: ', corrEndo)
-    print(' 3) для нейрогенного кровотока: ', corrNeuro)
+    #print(f'Кореляция между этими контрлатеральными подушками {index}-х пальцев для следующих видов кровотока составила: ')
+    #print(' 1) для миогенного кровотока: ', corrMio)
+    #print(' 2) для эндотелиального кровотока: ', corrEndo)
+    #print(' 3) для нейрогенного кровотока: ', corrNeuro)
     #if not os.path.exists('/Отчёт в графиках'):
         #os.makedirs('/Отчёт в графиках')
     plt.savefig(f'{index}.png')
     #plt.show()
     data_output.append(f'|{index}|    {corrNeuro}     |    {corrMio}   |   {corrEndo}   |\n')
     data_output.append('_________________________________________\n')
+    
+    position = [0] * 2
+    text = str(corrNeuro)
+    if index == 2:   
+        position = [1610, 325]
+    elif index == 3:
+        position = [1278, 150]
+    elif index == 4:
+        position = [1000, 250]
+    else:
+        position = [675, 550]
+    draw.text(position, text, font = font, fill = 'blue')
+    
+    if index == 2:   
+        position = [1585, 425]
+    elif index == 3:
+        position = [1278, 250]
+    elif index == 4:
+        position = [1000, 350]
+    else:
+        position = [685, 650]
+        
+    text = str(corrMio)
+    draw.text(position, text, font = font, fill = 'green')
+    
+    if index == 2:   
+        position = [1560, 525]
+    elif index == 3:
+        position = [1278, 350]
+    elif index == 4:
+        position = [1000, 450]
+    elif index == 5:   
+        position = [710, 750]
+
+    text = str(corrEndo)
+    draw.text(position, text, font = font, fill = 'orange')
+    image.save('Карта кореляций.png') 
                        
 with open ("Отчёт.txt", 'w') as file:
     for i in range(0, len(data_output)):        
         file.writelines(data_output[i])
     file.close()
-    
-    
+
+if image.mode == 'RGBA':
+    image = image.convert('RGB')
+image.save('Карта кореляций.png')   
 
 
 
